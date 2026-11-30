@@ -4,7 +4,8 @@
 # Subtitulos automaticos desde el audio (flujo A y B con voz)
 faster-whisper>=1.0.0
 
-# Reencuadre por densidad de detalle (ya suelen venir instalados)
+# Caja de Funko (Flujo F) y reencuadre por densidad de detalle
+# caja.py necesita pillow; plantilla_base.py ademas numpy y poppler-utils
 numpy>=1.24
 pillow>=10.0
 

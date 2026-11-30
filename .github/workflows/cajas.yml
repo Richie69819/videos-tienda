@@ -1,0 +1,109 @@
+# Pliegos de caja sin computadora.
+#
+# Desde el celular: sube el PNG del personaje (con fondo transparente) a la
+# carpeta "entradas/" con el boton "Add file > Upload files" de GitHub, abre
+# Actions > Cajas de Funko > Run workflow y llena los campos. El pliego queda
+# commiteado en "cajas/" (PNG para ver y PDF para la imprenta) y tambien como
+# artefacto descargable.
+name: Cajas de Funko
+
+on:
+  workflow_dispatch:
+    inputs:
+      figura:
+        description: 'PNG del personaje con fondo transparente, p.ej. entradas/luis.png'
+        required: false
+        default: ''
+      nombre:
+        description: 'Nombre que va en la caja (vacio = usar el lote)'
+        required: false
+        default: ''
+      numero:
+        description: 'Numero de los discos, p.ej. 50'
+        required: false
+        default: ''
+      frase:
+        description: 'Linea grande del frente, p.ej. Felices primeros 50 MARY'
+        required: false
+        default: ''
+      lote:
+        description: 'JSON de varios pedidos (se usa solo si dejas "nombre" vacio)'
+        required: false
+        default: 'entradas/pedidos.json'
+      revisar:
+        description: 'Dibujar encima el hueco de cada pieza, para cuadrar posiciones'
+        required: true
+        default: 'no'
+        type: choice
+        options: [no, si]
+      publicar:
+        description: 'Commitear los pliegos a la carpeta cajas/'
+        required: true
+        default: 'si'
+        type: choice
+        options: [si, no]
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: pip install --quiet "pillow>=10.0" "numpy>=1.24"
+
+      - name: Renderizar
+        env:
+          # Via env y no por interpolacion directa: lo que se escribe en el
+          # formulario nunca se concatena dentro del shell.
+          FIGURA: ${{ inputs.figura }}
+          NOMBRE: ${{ inputs.nombre }}
+          NUMERO: ${{ inputs.numero }}
+          FRASE: ${{ inputs.frase }}
+          LOTE: ${{ inputs.lote }}
+          REVISAR: ${{ inputs.revisar }}
+        run: |
+          set -euo pipefail
+          EXTRA=""
+          [ "$REVISAR" = "si" ] && EXTRA="--revisar"
+          if [ -n "$NOMBRE" ]; then
+            if [ -z "$FIGURA" ]; then
+              echo "::error::Pusiste nombre pero no figura. Sube el PNG a entradas/ y escribe su ruta."
+              exit 1
+            fi
+            python scripts/caja.py --figura "$FIGURA" --nombre "$NOMBRE" \
+              --numero "$NUMERO" --frase "$FRASE" --out cajas $EXTRA
+          else
+            if [ ! -f "$LOTE" ]; then
+              echo "::error::No existe el lote $LOTE y tampoco diste un nombre."
+              exit 1
+            fi
+            python scripts/caja.py --lote "$LOTE" --out cajas $EXTRA
+          fi
+
+      - name: Publicar en el repo
+        if: ${{ inputs.publicar == 'si' }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cajas
+          if git diff --staged --quiet; then
+            echo "Sin cambios que publicar."
+          else
+            git commit -m "Pliegos de caja generados desde Actions"
+            git push
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cajas
+          path: cajas/
+          if-no-files-found: error
