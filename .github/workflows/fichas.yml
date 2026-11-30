@@ -1,0 +1,127 @@
+# Fichas de producto sin computadora.
+#
+# Desde el celular: sube las fotos a la carpeta "entradas/" con el boton
+# "Add file > Upload files" de GitHub, abre Actions > Fichas de producto >
+# Run workflow, llena los campos y dale. Las imagenes terminadas quedan
+# commiteadas en "fichas/" (se ven y se guardan desde el navegador del
+# telefono) y tambien como artefacto descargable.
+name: Fichas de producto
+
+on:
+  workflow_dispatch:
+    inputs:
+      imagen:
+        description: 'Foto del producto, p.ej. entradas/anillo.jpg (vacio = usar el lote)'
+        required: false
+        default: ''
+      nombre:
+        description: 'Nombre del producto'
+        required: false
+        default: ''
+      precio:
+        description: 'Precio, p.ej. $149'
+        required: false
+        default: ''
+      bullets:
+        description: 'Hasta 3 separados por || (Soporta 9 kg||Sin taladro)'
+        required: false
+        default: ''
+      etiqueta:
+        description: 'Sello naranja sobre la foto, p.ej. Envio gratis'
+        required: false
+        default: ''
+      formato:
+        description: 'Formato de salida'
+        required: true
+        default: 'todos'
+        type: choice
+        options: [todos, feed, cuadrado, story]
+      fondo:
+        description: 'Color de fondo'
+        required: true
+        default: 'crema'
+        type: choice
+        options: [crema, olivo]
+      url:
+        description: 'Direccion del pie'
+        required: true
+        default: 'michilab.store'
+      lote:
+        description: 'JSON de varios productos (se usa solo si dejas "nombre" vacio)'
+        required: false
+        default: 'entradas/productos.json'
+      publicar:
+        description: 'Commitear las fichas a la carpeta fichas/'
+        required: true
+        default: 'si'
+        type: choice
+        options: [si, no]
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar Pillow
+        run: pip install --quiet "pillow>=10.0"
+
+      - name: Renderizar
+        env:
+          # Via env y no por interpolacion directa: lo que se escribe en el
+          # formulario nunca se concatena dentro del shell.
+          IMAGEN: ${{ inputs.imagen }}
+          NOMBRE: ${{ inputs.nombre }}
+          PRECIO: ${{ inputs.precio }}
+          BULLETS: ${{ inputs.bullets }}
+          ETIQUETA: ${{ inputs.etiqueta }}
+          FORMATO: ${{ inputs.formato }}
+          FONDO: ${{ inputs.fondo }}
+          URL: ${{ inputs.url }}
+          LOTE: ${{ inputs.lote }}
+        run: |
+          set -euo pipefail
+          if [ -n "$NOMBRE" ]; then
+            if [ -z "$IMAGEN" ]; then
+              echo "::error::Pusiste nombre pero no imagen. Sube la foto a entradas/ y escribe su ruta."
+              exit 1
+            fi
+            python scripts/ficha.py \
+              --imagen "$IMAGEN" --nombre "$NOMBRE" --precio "$PRECIO" \
+              --bullets "$BULLETS" --etiqueta "$ETIQUETA" \
+              --formato "$FORMATO" --fondo "$FONDO" --url "$URL" --out fichas
+          else
+            if [ ! -f "$LOTE" ]; then
+              echo "::error::No existe el lote $LOTE y tampoco diste un nombre de producto."
+              exit 1
+            fi
+            python scripts/ficha.py \
+              --lote "$LOTE" --formato "$FORMATO" --fondo "$FONDO" --url "$URL" --out fichas
+          fi
+
+      - name: Publicar en el repo
+        if: ${{ inputs.publicar == 'si' }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fichas
+          if git diff --staged --quiet; then
+            echo "Sin cambios que publicar."
+          else
+            git commit -m "Fichas de producto generadas desde Actions"
+            git push
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fichas
+          path: fichas/
+          if-no-files-found: error

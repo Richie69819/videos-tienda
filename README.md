@@ -2,7 +2,8 @@
 
 Skill de Claude Code para convertir material crudo en **Reels / TikToks / Shorts de
 1080x1920** listos para publicar: subtitulos animados palabra por palabra, gancho en
-los primeros segundos, CTA de marca y exportacion con las specs de cada red.
+los primeros segundos, CTA de marca y exportacion con las specs de cada red. Tambien
+genera la **ficha de producto fija** para el post y el catalogo, con la misma marca.
 
 Nace de combinar dos skills existentes y quitarles lo que estorbaba:
 
@@ -68,10 +69,18 @@ python scripts/render_clip.py --input clip.mp4 --out reel.mp4 \
 python scripts/snap.py --segmentos aprobados.json --transcripcion transcript.json \
     --video largo.mp4 --output ajustados.json
 
+# Fotos de producto -> ficha fija para post / catalogo / Marketplace
+python scripts/ficha.py --imagen fotos/anillo.jpg --nombre "Anillo dona" \
+    --precio "$149" --bullets "PETG resistente||Envio gratis" --formato todos --out fichas/
+python scripts/ficha.py --lote productos.json --formato todos --out fichas/
+
 # Cierre
 python scripts/export.py --entrada renders/ --plataforma todas --salida videos/
 python scripts/validate.py videos/
 ```
+
+Las fichas tambien se pueden disparar desde el celular, con la accion
+`Fichas de producto` de GitHub. Ver [`references/fichas-celular.md`](references/fichas-celular.md).
 
 ## Como funciona el render sin Node
 
@@ -94,6 +103,7 @@ references/
   estilos.md              los 4 estilos de subtitulo
   reencuadre.md           las 3 estrategias de 9:16
   nube-creatomate.md      motor opcional en la nube
+  fichas-celular.md       fichas desde el telefono (y que hacer con los PSD)
 scripts/
   common.py               utilidades de FFmpeg y rutas
   preflight.py            chequeo de entorno y del archivo
@@ -106,10 +116,12 @@ scripts/
   reframe.py              decide el reencuadre 9:16
   render_clip.py          render de un clip vertical
   slideshow.py            fotos -> video con Ken Burns
+  ficha.py                fotos -> ficha de producto (imagen fija)
   export.py               codificacion por plataforma
   validate.py             revision final antes de subir
   creatomate_render.py    motor en la nube (REST, sin SDK)
 assets/fonts/             Montserrat, Bangers, Inter (OFL)
+.github/workflows/        render de fichas desde el movil, sin computadora
 ```
 
 ## Creditos

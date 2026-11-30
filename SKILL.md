@@ -51,6 +51,7 @@ y dilo: sin eso no hay nada que hacer.
 | Grabaciones **sin voz** (el gato jugando, la pieza en la mano, timelapse) | **B. Cortes por imagen** | `momentos.py` → `render_clip.py` |
 | Clip corto ya listo | **C. Clip directo** | `render_clip.py` |
 | Solo fotos de producto | **D. Fotos** | `slideshow.py` |
+| Imagen fija para post, catalogo o Marketplace (no video) | **E. Ficha** | `ficha.py` |
 
 Si no queda claro, pregunta con AskUserQuestion antes de procesar nada.
 
@@ -168,6 +169,49 @@ python "<SKILL>/scripts/slideshow.py" --imagenes "carpeta-fotos" --out "reel.mp4
 - `--zoom alterna` da el efecto Ken Burns variando el movimiento en cada foto.
 
 Un reel de 5-6 fotos a 2.6 s queda en ~14 s, que es la duracion que mejor retiene.
+
+---
+
+## Flujo E — ficha de producto (imagen fija, no video)
+
+Cuando lo que se pide es **una imagen** y no un video: post de Instagram, foto de
+catalogo, publicacion de Marketplace. Es el reemplazo de la plantilla de Photoshop:
+la composicion la calcula el script, asi que todas las fichas salen alineadas igual.
+
+```
+python "<SKILL>/scripts/ficha.py" --imagen "fotos/anillo.jpg" --nombre "Anillo dona" --precio "$149" --bullets "PETG resistente||Se imprime por pedido||Entrega en Metro CDMX" --etiqueta "Envio gratis" --url michilab.store --formato todos --out "fichas"
+```
+
+- `--formato`: `feed` (1080x1350, el que mas ocupa en el feed), `cuadrado` (1080x1080,
+  catalogo y Marketplace), `story` (1080x1920, respeta la zona segura), o `todos`.
+- `--bullets` lleva hasta 3, separados por `||`. Son **objeciones resueltas**, no
+  adjetivos: "soporta 9 kg" vende, "excelente calidad" no.
+- `--fondo crema` (default) o `olivo`; el pie y los textos se invierten solos.
+- `--etiqueta` es el sello naranja sobre la foto. Uno solo, y solo si es cierto.
+- La foto se recorta al centro para llenar la tarjeta (`cover`), asi que **centra el
+  producto al tomarla**. Si viene muy horizontal se perderan los costados.
+
+Varios productos de una vez — este es el que ahorra la tarde entera:
+
+```
+python "<SKILL>/scripts/ficha.py" --lote "productos.json" --formato todos --out "fichas"
+```
+
+```json
+[
+  {"nombre": "Anillo dona", "precio": "$149", "imagen": "fotos/anillo.jpg",
+   "bullets": ["PETG resistente", "Se imprime por pedido"], "etiqueta": "Envio gratis"},
+  {"nombre": "Comedero lento", "precio": "$229", "imagen": "fotos/comedero.jpg",
+   "bullets": "Evita que trague rapido||Lavable", "fondo": "olivo"}
+]
+```
+
+Cada producto acepta las mismas llaves que las banderas (`url` y `fondo` incluidas);
+lo que no traiga, lo hereda de la linea de comandos. Los nombres de archivo salen del
+nombre del producto.
+
+**Desde el celular**: pidelo por el movil de Claude Code con las fotos adjuntas, o
+corre la accion `Fichas de producto` desde GitHub (ver `references/fichas-celular.md`).
 
 ---
 
