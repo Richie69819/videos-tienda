@@ -1,0 +1,144 @@
+{
+  "_nota": "Posiciones en pixeles del pliego de 4800x3273 a 300 dpi (40.64 x 27.70 cm). Si algo queda corrido, se corrige aqui sin tocar el codigo. 300 px = 25.4 mm.",
+  "lienzo": [
+    4800,
+    3273
+  ],
+  "dpi": 300,
+  "base": "assets/caja/plantilla-base.png",
+  "fuente": "RobotoCondensed-Bold.ttf",
+  "grosor_extra": 2,
+  "figura": {
+    "lateral": {
+      "caja": [
+        238,
+        1819,
+        806,
+        2635
+      ],
+      "anclaje": "abajo"
+    },
+    "frente": {
+      "caja": [
+        753,
+        1793,
+        1555,
+        2945
+      ],
+      "anclaje": "abajo",
+      "recorte": [
+        1113,
+        1299,
+        2290,
+        2964
+      ]
+    },
+    "trasera": {
+      "caja": [
+        3736,
+        1779,
+        4352,
+        2667
+      ],
+      "anclaje": "abajo"
+    }
+  },
+  "cabeza": {
+    "flap": {
+      "caja": [
+        1192,
+        745,
+        1720,
+        1165
+      ],
+      "recorte_alto": 0.45,
+      "anclaje": "abajo"
+    },
+    "lado": {
+      "caja": [
+        2500,
+        2700,
+        2990,
+        3065
+      ],
+      "recorte_alto": 0.33,
+      "anclaje": "abajo"
+    }
+  },
+  "nombre": [
+    {
+      "centro": [
+        521,
+        2696
+      ],
+      "versal": 65,
+      "color": "blanco",
+      "track": 6,
+      "largo_max": 820
+    },
+    {
+      "centro": [
+        4310,
+        1409
+      ],
+      "versal": 22,
+      "color": "blanco",
+      "track": 4,
+      "largo_max": 330
+    },
+    {
+      "centro": [
+        3198,
+        2125
+      ],
+      "versal": 130,
+      "color": "negro",
+      "track": 12,
+      "giro": -90,
+      "largo_max": 1040
+    }
+  ],
+  "numero": [
+    {
+      "centro": [
+        512,
+        2825
+      ],
+      "diametro": 205
+    },
+    {
+      "centro": [
+        2151,
+        1404
+      ],
+      "diametro": 238
+    },
+    {
+      "centro": [
+        4471,
+        1626
+      ],
+      "diametro": 244
+    },
+    {
+      "centro": [
+        3229,
+        2880
+      ],
+      "diametro": 207
+    }
+  ],
+  "frase": {
+    "centro": [
+      1823,
+      2846
+    ],
+    "versal": 71,
+    "interlinea": 83,
+    "ancho_max": 935,
+    "color": "blanco",
+    "track": 10,
+    "max_lineas": 2
+  },
+  "proporcion_digito": 0.58
+}

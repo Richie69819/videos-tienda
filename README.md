@@ -68,6 +68,10 @@ python scripts/render_clip.py --input clip.mp4 --out reel.mp4 \
 python scripts/snap.py --segmentos aprobados.json --transcripcion transcript.json \
     --video largo.mp4 --output ajustados.json
 
+# Caja de Funko custom -> pliego de 40.64 x 27.70 cm a 300 dpi, listo para imprenta
+python scripts/caja.py --figura render.png --nombre MARY --numero 50 \
+    --frase "Felices primeros 50 MARY" --out cajas/
+
 # Cierre
 python scripts/export.py --entrada renders/ --plataforma todas --salida videos/
 python scripts/validate.py videos/
@@ -94,6 +98,7 @@ references/
   estilos.md              los 4 estilos de subtitulo
   reencuadre.md           las 3 estrategias de 9:16
   nube-creatomate.md      motor opcional en la nube
+  cajas-celular.md        cajas desde el telefono, y que hacer con los PSD
 scripts/
   common.py               utilidades de FFmpeg y rutas
   preflight.py            chequeo de entorno y del archivo
@@ -106,10 +111,14 @@ scripts/
   reframe.py              decide el reencuadre 9:16
   render_clip.py          render de un clip vertical
   slideshow.py            fotos -> video con Ken Burns
+  caja.py                 pliego de caja de Funko custom
+  plantilla_base.py       rehace el pliego en blanco desde una caja hecha
   export.py               codificacion por plataforma
   validate.py             revision final antes de subir
   creatomate_render.py    motor en la nube (REST, sin SDK)
-assets/fonts/             Montserrat, Bangers, Inter (OFL)
+assets/fonts/             Montserrat, Bangers, Inter (OFL), Roboto Condensed (Apache 2.0)
+assets/caja/              pliego en blanco y posiciones de la caja
+.github/workflows/        render de cajas desde el movil, sin computadora
 ```
 
 ## Creditos

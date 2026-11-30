@@ -51,6 +51,7 @@ y dilo: sin eso no hay nada que hacer.
 | Grabaciones **sin voz** (el gato jugando, la pieza en la mano, timelapse) | **B. Cortes por imagen** | `momentos.py` → `render_clip.py` |
 | Clip corto ya listo | **C. Clip directo** | `render_clip.py` |
 | Solo fotos de producto | **D. Fotos** | `slideshow.py` |
+| Caja de Funko custom para imprimir (no video) | **F. Caja** | `caja.py` |
 
 Si no queda claro, pregunta con AskUserQuestion antes de procesar nada.
 
@@ -168,6 +169,63 @@ python "<SKILL>/scripts/slideshow.py" --imagenes "carpeta-fotos" --out "reel.mp4
 - `--zoom alterna` da el efecto Ken Burns variando el movimiento en cada foto.
 
 Un reel de 5-6 fotos a 2.6 s queda en ~14 s, que es la duracion que mejor retiene.
+
+---
+
+## Flujo F — caja de Funko custom (pliego para imprenta)
+
+Cuando lo que se pide no es video sino **la caja**: el pliego de 40.64 x 27.70 cm
+a 300 dpi que se imprime, se troquela y se dobla. Reemplaza abrir el PSD y mover
+capas a mano en cada pedido.
+
+```
+python "<SKILL>/scripts/caja.py" --figura "render.png" --nombre MARY --numero 50 --frase "Felices primeros 50 MARY" --out "cajas"
+```
+
+Sale `cajas/mary.png` y `cajas/mary.pdf`, este ultimo ya del tamano fisico exacto.
+
+Lo que el script pone encima del pliego en blanco:
+
+| | donde |
+|---|---|
+| la figura | 3 paneles de cuerpo entero (lateral, frente, trasera) |
+| la cabeza | 2 recortes (flap superior y panel angosto), sacados del mismo PNG |
+| el nombre | panel lateral, vertical en el costado y arriba en la trasera |
+| el numero | dentro de los 4 discos |
+| la frase | la linea grande del frente, parte sola en 2 lineas |
+
+Lo fijo (globos POP!, el QR de Instagram, la advertencia legal, el troquel) ya
+viene en `assets/caja/plantilla-base.png` y no se toca.
+
+- **La figura va en PNG con transparencia.** Si trae fondo, sale el cuadro.
+  Una sola imagen de cuerpo entero basta: las cabezas se recortan de arriba.
+- `--revisar` dibuja encima el hueco de cada pieza. Es la forma de cuadrar
+  posiciones: se corrigen en `assets/caja/caja.json`, no en el codigo.
+- Varios pedidos de una vez con `--lote pedidos.json`:
+
+```json
+[
+  {"figura": "renders/mary.png", "nombre": "MARY", "numero": "50",
+   "frase": "Felices primeros 50 MARY"},
+  {"figura": "renders/luis.png", "nombre": "LUIS", "numero": "30",
+   "frase": "Felices 30 LUIS"}
+]
+```
+
+**Si el pliego en blanco se pierde o cambia el diseno**, se regenera desde
+cualquier caja ya terminada:
+
+```
+python "<SKILL>/scripts/plantilla_base.py" caja-terminada.pdf --out assets/caja/plantilla-base.png
+```
+
+Ese script borra lo variable y conserva lo fijo. El frente lleva un degradado
+detras de la figura que se reconstruye por ajuste, asi que es **aproximado**: si
+aparece el PSD original, exporta el pliego con las capas variables ocultas y usa
+ese PNG, que sale exacto.
+
+**Desde el celular**: pidelo por el movil con el render adjunto, o corre la
+accion `Cajas de Funko` en GitHub (ver `references/cajas-celular.md`).
 
 ---
 
